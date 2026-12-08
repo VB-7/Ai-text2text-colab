@@ -37,6 +37,10 @@ if not _ok:
 
 # ================= CELL 2: RUN (pilih mode di dropdown, boleh di-run ulang) =================
 MODE = "Generate Text"  #@param ["Generate Text", "Generate Image"]
+try:
+    import colab_env; print("[colab]", colab_env.describe())
+except Exception as _e:
+    print("[colab] info tak tersedia:", _e)
 
 if MODE == "Generate Text":
     # --- T2T: Gemma4 12B (deps sudah di Cell 1, langsung jalan) ---
