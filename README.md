@@ -66,12 +66,18 @@ Text (modul `airi`, file `airi.py` — jangan ditimpa, beda fungsi dengan image)
 - File: `Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf`
 - mmproj: `mmproj-Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf`
 - n_ctx: `157286`, `swa_full=False`, `flash_attn=True`
+- Arsitektur mirror `norvex-a` (kecuali gambar + kecuali model, tetap Gemma4):
+  TIMBANG (langsung/cari/cukup/tanya) → TELUSUR (kueri + buka, maks 2 ronde)
+  → RANGKUM (filter EXACT + lipat) → UTAMA (satu-satunya suara, Bahasa Indonesia).
+  Image-gen DIKECUALIKAN: keputusan gambar dialihkan jadi teks.
+  Search WAJIB: Brave → Jina/fetch → Wikipedia; LLM = bakso (gagal = raise),
+  search/embed/rerank = sayur/mie (gagal = warning + lanjut).
 
 Image (modul `airi_image`, file `airi_image.py`):
-- SDXL: mirror `BoRnno0b/mirror` (sub `OLD`), file `Dvine-v11.1-Illustrious.safetensors`
+- SDXL: mirror `BoRnno0b/mirror` (sub `OLD`), file `Dvine-v8.0.-Illustrious.safetensors`
   (nama file di Drive versi CivitAI beda kapital — sudah di-mapping di kode)
 - LLM enhancer: `HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive` (E4B cukup, hemat VRAM bareng SDXL)
-- LoRA: 3 dari Drive + 1 dari HF (lihat `LORAS` di `airi_image.py`)
+- LoRA: 1 dari HF + 3 dari Civitai (Drive cuma fallback darurat, lihat `LORAS` di `airi_image.py`)
 
 ## Catatan
 

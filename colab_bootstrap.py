@@ -33,7 +33,7 @@ if MODE == "Generate Text":
     launch_gradio()
 
 else:
-    # --- T2I: SDXL Illustrious + LLM E4B ---
+    # --- T2I murni: SDXL Illustrious + LoRA (LLM OFF default, hemat VRAM) ---
     !pip install -q -U xformers diffusers compel peft sentencepiece accelerate torchao
     from airi_image import launch_gradio as launch_image_gradio
     launch_image_gradio()  # UI + tombol Stop, default share=True
