@@ -20,4 +20,4 @@ dependencies = [
 ]
 
 [tool.setuptools]
-py-modules = ["airi", "airi_image"]
+py-modules = ["airi", "airi_image", "colab_env"]

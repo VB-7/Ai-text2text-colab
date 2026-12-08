@@ -23,6 +23,12 @@ import numpy as np
 import PIL.Image as PILImage
 
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True,max_split_size_mb:128")
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+try:
+    import colab_env as _colab_env
+    _colab_env.apply_env_fixes()
+except Exception:
+    _colab_env = None
 warnings.filterwarnings("ignore")
 for _ln in ("huggingface_hub", "transformers", "torchvision", "gradio"):
     try:
@@ -119,6 +125,28 @@ def save_history():
         pass
 
 
+def _t2t_ctx():
+    """ctx aman per VRAM (colab_env): T4 32k, L4 64k, A100 131k, max MODEL_N_CTX."""
+    try:
+        if _colab_env is not None:
+            p = _colab_env.gpu_profile()
+            print(f"[colab] {_colab_env.describe()}", flush=True)
+            return min(MODEL_N_CTX, int(p.get("t2t_n_ctx", MODEL_N_CTX)))
+    except Exception:
+        pass
+    return MODEL_N_CTX
+
+
+def _t2t_batch():
+    try:
+        if _colab_env is not None:
+            p = _colab_env.gpu_profile()
+            return int(p.get("t2t_n_batch", 1024)), int(p.get("t2t_n_ubatch", 512))
+    except Exception:
+        pass
+    return 1024, 512
+
+
 def init_models(_ignored=None):
     """Nyalakan Gemma4 12B + embedding + reranker. Tanpa argumen, tanpa pilihan."""
     global _llm, _embed_tok, _embed_mod, _rerank_tok, _rerank_mod
@@ -140,8 +168,8 @@ def init_models(_ignored=None):
             except Exception as e:
                 print(f"Peringatan: mmproj gagal ({e}), lanjut teks-only.", flush=True)
                 mm = None
-            kw = dict(model_path=mp, n_ctx=MODEL_N_CTX, n_gpu_layers=-1, n_batch=1024,
-                      n_ubatch=512, swa_full=MODEL_SWA_FULL, flash_attn=True, verbose=False)
+            kw = dict(model_path=mp, n_ctx=_t2t_ctx(), n_gpu_layers=-1, n_batch=_t2t_batch()[0],
+                      n_ubatch=_t2t_batch()[1], swa_full=MODEL_SWA_FULL, flash_attn=True, verbose=False)
             if mm:
                 from llama_cpp.llama_chat_format import Gemma4ChatHandler
                 kw["chat_handler"] = Gemma4ChatHandler(clip_model_path=mm, verbose=False)

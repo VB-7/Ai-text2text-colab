@@ -28,9 +28,15 @@ from huggingface_hub import hf_hub_download, login
 from diffusers.utils import convert_all_state_dict_to_peft
 from diffusers import StableDiffusionXLPipeline, EulerAncestralDiscreteScheduler
 
-# ----- SETTING ----- #
+# ----- SETTING (spesialisasi Colab: GPU/VRAM/CUDA auto-adaptasi) ----- #
 os.environ["HF_HUB_DISABLE_XET"] = "1"
 os.environ["PYTORCH_ALLOC_CONF"] = "max_split_size_mb:128,expandable_segments:True"
+try:
+    import colab_env as _colab_env
+    _colab_env.apply_env_fixes()
+    print(f"[colab] {_colab_env.describe()}")
+except Exception:
+    _colab_env = None
 warnings.filterwarnings("ignore")
 
 # ----- LOGIN HF (ala GitHub: Secrets -> file Drive -> env) ----- #
