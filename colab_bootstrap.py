@@ -51,9 +51,16 @@ print(f"[Cell1 STEP 4/4] selesai — total Cell1 {_time.time()-_t0:.0f}s", flush
 # ================= CELL 2: RUN (pilih mode di dropdown, boleh di-run ulang) =================
 MODE = "Generate Text"  #@param ["Generate Text", "Generate Image"]
 try:
-    import colab_env; print("[colab]", colab_env.describe())
-except Exception as _e:
-    print("[colab] info tak tersedia:", _e)
+    import colab_env
+    print("[colab]", colab_env.describe(), flush=True)
+except Exception:
+    print("[colab] paket airi belum ter-install.", flush=True)
+    print(">>> Run CELL 1 dulu sampai STEP 4/4 selesai, lalu Restart runtime", flush=True)
+    print(">>> (Runtime > Restart session), baru run CELL 2 lagi.", flush=True)
+try:
+    import airi  # cek paket + restart sudah beres
+except Exception:
+    raise SystemExit("STOP: paket 'airi' tidak ketemu. Run CELL 1 sampai STEP 4/4 selesai, lalu RESTART runtime, baru run CELL 2 lagi.")
 
 if MODE == "Generate Text":
     # --- T2T: Gemma4 12B (deps sudah di Cell 1, langsung jalan) ---
@@ -71,6 +78,7 @@ else:
     from airi_image import launch_gradio as launch_image_gradio
     launch_image_gradio()  # UI + tombol Stop, default share=True
 
-# ============ UPDATE (hanya kalau .py di GitHub berubah) ============
-# !pip install -q --no-cache-dir --no-deps --force-reinstall git+https://github.com/VB-7/Ai-text2text-colab.git
-# habis itu run ulang CELL 2. Cell 1 gak perlu diulang.
+# ============ UPDATE (hanya kalau .py di GitHub berubah, Cell 1 gak perlu diulang) ============
+# Cell ini langsung bisa di-run (tidak perlu uncomment manual).
+!pip install -q --no-cache-dir --no-deps --force-reinstall git+https://github.com/VB-7/Ai-text2text-colab.git
+print("update selesai — sekarang run ulang CELL 2", flush=True)

@@ -50,6 +50,16 @@ if not _ok:
 
 ```python
 MODE = "Generate Text"  #@param ["Generate Text", "Generate Image"]
+try:
+    import colab_env
+    print("[colab]", colab_env.describe())
+except Exception:
+    print("[colab] paket airi belum ter-install.")
+    print(">>> Run CELL 1 dulu sampai STEP 4/4 selesai, lalu Restart runtime, baru run CELL 2 lagi.")
+try:
+    import airi  # cek paket + restart sudah beres
+except Exception:
+    raise SystemExit("STOP: paket 'airi' tidak ketemu. Run CELL 1 sampai STEP 4/4 selesai, lalu RESTART runtime, baru run CELL 2 lagi.")
 
 if MODE == "Generate Text":
     from airi import init_models, launch_gradio
