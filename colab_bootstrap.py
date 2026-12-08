@@ -2,9 +2,17 @@
 # Cell 1 install sekali per runtime, Cell 2 pilih mode.
 
 # ================= CELL 1: INSTALL (sekali per runtime) =================
+import time as _time
+_t0 = _time.time()
+def _step(n, msg):
+    print(f"\n===== [Cell1 STEP {n}] {msg} =====", flush=True)
+
+_step("1/4", "mount Drive")
 from google.colab import drive
 drive.mount('/content/drive')
+print("[Cell1 STEP 1/4] selesai", flush=True)
 
+_step("2/4", "install llama-cpp-python (wheel CUDA)")
 # Deteksi CUDA torch Colab -> pilih wheel llama-cpp yang cocok (tahan update Colab)
 # Support terbaru: coba cu terdeteksi, lalu fallback berlapis cu130/cu125/cu124/cu121
 import subprocess, torch
@@ -29,9 +37,14 @@ for _c in _cands:
     print("gagal:", _c)
 if not _ok:
     raise SystemExit("semua wheel llama-cpp gagal (cu130/cu125/cu124/cu121)")
+print("[Cell1 STEP 2/4] selesai", flush=True)
+_step("3/4", "install transformers huggingface_hub gradio Pillow diffusers psutil")
 !pip install -U --upgrade -q transformers huggingface_hub gradio Pillow diffusers psutil
+print("[Cell1 STEP 3/4] selesai", flush=True)
+_step("4/4", "install paket airi dari GitHub")
 # paket airi (T2T + T2I, tanpa deps, sudah di-install di atas)
 !pip install -q -U --no-deps git+https://github.com/VB-7/Ai-text2text-colab.git
+print(f"[Cell1 STEP 4/4] selesai — total Cell1 {_time.time()-_t0:.0f}s", flush=True)
 
 # >>> WAJIB: Restart runtime (Runtime > Restart session), baru run CELL 2 <<<
 
@@ -44,13 +57,17 @@ except Exception as _e:
 
 if MODE == "Generate Text":
     # --- T2T: Gemma4 12B (deps sudah di Cell 1, langsung jalan) ---
+    print("[Cell2] STEP Generate Text: init_models()", flush=True)
     from airi import init_models, launch_gradio
     init_models()  # langsung Gemma4 12B, tanpa pilih-pilih
+    print("[Cell2] STEP Generate Text: launch_gradio()", flush=True)
     launch_gradio()
 
 else:
     # --- T2I murni: SDXL Illustrious + LoRA (LLM OFF default, hemat VRAM) ---
+    print("[Cell2] STEP Generate Image 1/2: install xformers/diffusers/compel/peft/sentencepiece/accelerate/torchao", flush=True)
     !pip install -q -U xformers diffusers compel peft sentencepiece accelerate torchao
+    print("[Cell2] STEP Generate Image 2/2: launch_gradio()", flush=True)
     from airi_image import launch_gradio as launch_image_gradio
     launch_image_gradio()  # UI + tombol Stop, default share=True
 
